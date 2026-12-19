@@ -1,0 +1,20 @@
+# Build outputs
+/build/
+/dist/
+/AHB-dist/
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated during build
+/stubs/*.dll
+/WikiFunctions/SvnInfo.cs
+
+# Runtime files and local configuration
+*.log
+profiling.txt
+HuijiAuth.config
+
+# IDE / local
+.vs/
+*.user

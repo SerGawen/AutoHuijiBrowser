@@ -1,0 +1,19 @@
+# AutoHuijiBrowser (AHB) - 修改说明
+
+本项目是 AutoWikiBrowser 6.5.1 的分支，遵循 GNU GPL v2（见 LICENSE）。
+上游项目：https://sourceforge.net/projects/autowikibrowser/
+
+## 相对上游的修改
+
+1. 品牌改为 AutoHuijiBrowser (AHB)：程序集名、可执行文件名、窗口标题、关于框及用户可见的 AWB 字样改为 AHB / AutoHuijiBrowser；原版权声明与 GPL 许可证保留。
+2. 站点固定为灰机 Wiki：首选项中移除维基百科等平台/语言选择，强制 Custom + https:// + www.huijiwiki.com/w/；新建偏好默认值同样指向灰机 Wiki。
+3. 内置灰机认证：API 请求自动附加 X-authkey（过 CDN）与可配置的 X-Cockpit-Api-Key / X-Huiji-Key；菜单「插件 → 灰机 Wiki 认证设置…」可配置，配置存 HuijiAuth.config，支持环境变量覆盖。
+4. 内置中文界面：运行时只精确替换约 230 条已知英文界面标签，不改动文章内容；可在认证设置中关闭。
+5. 预生成指向灰机 Wiki 的默认设置（Default.huiji.xml），避免启动时访问被 DNS 污染的维基百科。
+6. 离线可启动：移除启动时从 en.wikipedia.org 拉取 interwiki 列表的网络请求，改为内置列表；启动加载灰机站点信息失败时不再弹出阻塞式「Error connecting to wiki」对话框，而是记录到 AHB-error.log 并使用离线默认命名空间继续运行，保持 Huiji 站点配置不回落为维基百科。未登录/未填 Key 时 API 返回 huiji-gate-denied 属正常现象，填写认证信息并重启即可加载站点信息。
+7. 修复资源清单名：Properties.Resources 的 ResourceManager 基名与嵌入资源名保持一致，解决 SplashImage 的 MissingManifestResourceException。
+8. 构建脚本可移植化：build.py 不再依赖本机固定目录，依赖库放入 lib/，自动探测 Roslyn csc 与 ResGen，并提供 package.py 生成 dist/。
+
+## 源代码
+
+完整源码及构建脚本即本仓库。使用 build.py 可通过 Roslyn csc + ResGen 重新构建，不依赖 MSBuild；使用 package.py 生成发行目录 dist/。
