@@ -155,7 +155,7 @@ def build(projdir, projname, extra_refs, target, outdir):
     defs = ";".join(dict.fromkeys(sum([d.split(";") for d in defines], [])))
     outpath = os.path.join(outdir, target)
     args = [
-        CSC, "/nologo", "/target:" + ("exe" if target.lower().endswith(".exe") else "library"),
+        CSC, "/nologo", "/target:" + ("winexe" if target.lower().endswith(".exe") else "library"),
         "/platform:x86", "/optimize+", "/langversion:7.3",
         "/out:" + outpath,
     ]

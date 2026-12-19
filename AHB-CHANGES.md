@@ -18,3 +18,4 @@
 ## 源代码
 
 完整源码及构建脚本即本仓库。使用 build.py 可通过 Roslyn csc + ResGen 重新构建，不依赖 MSBuild；使用 package.py 生成发行目录 dist/。
+10. 构建改为 WinExe 子系统（/target:winexe），启动 AutoHuijiBrowser.exe 不再附带命令行黑框窗口。
