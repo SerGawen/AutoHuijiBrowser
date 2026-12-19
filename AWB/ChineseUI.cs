@@ -243,15 +243,158 @@ namespace AutoWikiBrowser
             { "Total:", "总计:" },
             { "No change:", "无更改:" },
             { "Typos/save:", "拼写错误/保存:" },
+            { "OK", "确定" },
+            { "&Add", "&添加" },
+            { "Eval", "求值" },
+            { "Name", "名称" },
+            { "Site", "站点" },
+            { "none", "无" },
+            { "&Flip", "&翻转" },
+            { "About", "关于" },
+            { "B&eep", "&蜂鸣" },
+            { "Check", "检查" },
+            { "Close", "关闭" },
+            { "Exit?", "退出？" },
+            { "Login", "登录" },
+            { "SVN: ", "SVN：" },
+            { "Tools", "工具" },
+            { "&Clear", "&清除" },
+            { "&File:", "&文件：" },
+            { "&Flash", "&闪烁" },
+            { "&Path:", "&路径：" },
+            { "&Reset", "&重置" },
+            { "Cancel", "取消" },
+            { "Number", "编号" },
+            { "&Browse", "&浏览" },
+            { "&Notes:", "&备注：" },
+            { "&Plugin", "&插件" },
+            { "&Remove", "&移除" },
+            { "General", "常规" },
+            { "Go back", "返回" },
+            { "Privacy", "隐私" },
+            { "Un&pipe", "取&消管道" },
+            { "Version", "版本" },
+            { "seconds", "秒" },
+            { "&Enabled", "&启用" },
+            { "Details:", "详细信息：" },
+            { "Heading:", "标题：" },
+            { "On load:", "加载时：" },
+            { "Password", "密码" },
+            { "&Project:", "&项目：" },
+            { "Password:", "密码：" },
+            { "Username:", "用户名：" },
+            { "Version: ", "版本：" },
+            { "&Browse...", "&浏览…" },
+            { "&Category:", "&分类：" },
+            { "&Language:", "&语言：" },
+            { "&Password:", "&密码：" },
+            { "&Username:", "&用户名：" },
+            { "Working...", "处理中…" },
+            { "&Templates:", "&模板：" },
+            { "Create task", "创建任务" },
+            { "Plugin Name", "插件名称" },
+            { "Preferences", "首选项" },
+            { "New messages", "新消息" },
+            { "&Warn on exit", "退出时&警告" },
+            { "Program error", "程序错误" },
+            { "Skip if no...", "跳过条件…" },
+            { "Enable Logging", "启用日志" },
+            { "No of Plugins:", "插件数量：" },
+            { "Please wait...", "请稍候…" },
+            { "Plugin Manager", "插件管理器" },
+            { "Replace &with:", "&替换为：" },
+            { "&Save Password?", "&保存密码？" },
+            { "Add new profile", "添加新档案" },
+            { "Add new Profile", "添加新档案" },
+            { "Edit Profile", "编辑档案" },
+            { "Profiles", "账号档案" },
+            { "Session busy", "会话正忙" },
+            { "Login failed", "登录失败" },
+            { "Username exists", "用户名已存在" },
+            { "Command line error", "命令行错误" },
+            { "The Username cannot be blank", "用户名不能为空" },
+            { "Select I/O File", "选择输入/输出文件" },
+            { "&Change name to:", "&更改名称为：" },
+            { "&Don't ask again", "&不再询问" },
+            { "Continue working", "继续工作" },
+            { "In template call", "在模板调用中" },
+            { "Usage statistics", "使用统计" },
+            { "&Recursion depth:", "&递归深度：" },
+            { "&Copy to clipboard", "&复制到剪贴板" },
+            { "Auto save edit box", "自动保存编辑框" },
+            { "Editing and saving", "编辑与保存" },
+            { "Set edit box &font", "设置编辑框&字体" },
+            { "Skip if &no change", "无&更改时跳过" },
+            { "Template parameter", "模板参数" },
+            { "&Expand recursively", "&递归展开" },
+            { "&Input/Output file:", "&输入/输出文件：" },
+            { "&Load new Plugin(s)", "&加载新插件" },
+            { "&Name of Parameter:", "&参数名称：" },
+            { "&Program or script:", "&程序或脚本：" },
+            { "When ready to save:", "保存前：" },
+            { "Load Selected Plugin", "加载所选插件" },
+            { "Original developers:", "原开发者：" },
+            { "Require login domain", "需要登录域" },
+            { "Substitute templates", "替换模板" },
+            { "&Suppress \"Using AHB\"", "&不添加“使用 AHB”" },
+            { "Shutdown notification", "关机通知" },
+            { "&Arguments/Parameters:", "&参数：" },
+            { "&Select program/script", "&选择程序/脚本" },
+            { "Exit AutoHuijiBrowser?", "退出 AutoHuijiBrowser？" },
+            { "You have new messages.", "你有新的消息。" },
+            { "Enter password for {0}:", "输入 {0} 的密码：" },
+            { "Select &default settings?", "选择&默认设置？" },
+            { "Pass article text as &file", "将条目文本作为&文件传递" },
+            { "External Program Processing", "外部程序处理" },
+            { "Preview the Diff in Bot Mode", "在机器人模式下预览差异" },
+            { "&Display moving average timer", "&显示移动平均计时器" },
+            { "&Save page list with settings", "&随设置保存页面列表" },
+            { "&Ignore {{bots}} and {{nobots}}", "&忽略 {{bots}} 和 {{nobots}}" },
+            { "Pass article &text as parameter", "将条目&文本作为参数传递" },
+            { "Phabricator (bugs and requests)", "Phabricator（问题与请求）" },
+            { "Now developed and maintained by:", "当前开发与维护者：" },
+            { "Contributors and past developers:", "贡献者与过往开发者：" },
+            { "Empty page list on project change", "切换项目时清空页面列表" },
+            { "Time until <ShutdownType>: <time>", "距离 <ShutdownType> 还有 <time>" },
+            { "Automatically &save edit box every", "每（页/秒）自动&保存编辑框" },
+            { "I&nclude comment with template name", "在注释中&包含模板名称" },
+            { "&Include username to improve accuracy", "&包含用户名以提高准确性" },
+            { "&Minimize to notification area (systray)", "&最小化到通知区域（系统托盘）" },
+            { "&Templates to substitute (one per line):", "&要替换的模板（每行一个）：" },
+            { "Add current article list to List Comparer:", "将当前条目列表添加到列表比较器：" },
+            { "Add current article list to List Splitter:", "将当前条目列表添加到列表拆分器：" },
+            { "Have you remembered to save your settings?", "你记得保存设置了吗？" },
+            { "\"Save settings as default\" to retain values", "“保存设置为默认”以保留这些值" },
+            { "Add Database Scanner results to current list", "将数据库扫描器结果添加到当前列表" },
+            { "&Low thread priority (works better in background)", "&低线程优先级（后台运行时更佳）" },
+            { "The program has encountered the following problem:", "程序遇到以下问题：" },
+            { "&Add \"using AHB\" to when deleting or protecting pages", "删除或保护页面时&添加“使用 AHB”" },
+            { "Internet Explorer version:\n.NET version:\nWindows version:", "Internet Explorer 版本：\n.NET 版本：\nWindows 版本：" },
+            { "Username", "用户名" },
+            { "Password saved?", "已保存密码？" },
+            { "Default settings", "默认设置" },
+            { "Notes", "备注" },
+            { "&OK", "&确定" },
+            { "This wiki is protected using HTTP AUTH. Please login to proceed.", "此 Wiki 使用 HTTP AUTH 保护，请登录后继续。" },
+            { "&Ignore external/interwiki links, images, nowiki, math, and <!-- -->", "&忽略外部/跨维基链接、图片、nowiki、math 和 <!-- -->" },
+            { "Wikis not related to Wikimedia are not guaranteed to function properly.", "非 Wikimedia 的 Wiki 不保证功能正常。" },
+            { "AutoHuijiBrowser has finished processing all pages and has been set to {0}. If you would like to stop this, press cancel. Ok will {0} the computer now. ", "AutoHuijiBrowser 已处理完所有页面，并已设置为{0}。如需停止，请按取消。点确定将立即{0}计算机。" },
+            { "AHB is constantly being improved by a group of dedicated developers. If you are able to, please visit Phabricator to file a new task. You will need to login using your Wikimedia or Wikitech account. If you're already logged in to Phabricator, the \"Create task\" button will preload the description for you.", "AHB 正由一群热心开发者持续改进。如果可以，请访问 Phabricator 提交新任务。你需要使用 Wikimedia 或 Wikitech 账号登录。如果你已登录 Phabricator，“创建任务”按钮会自动预填描述。" },
+            { "We collect anonymous usage data and store it to our private database to help the developers track use and prioritise development tasks. Only approved AHB developers can access the individual records. \n\nWe publish aggregrate statistics, where usernames are masked. The client and server code is available for public inspection in our Sourceforge repository.\n\t\n\tWe do not collect IP or MAC addresses, computer names, or passwords.", "我们会收集匿名使用数据并保存到私有数据库，用于帮助开发者追踪使用情况并安排开发优先级。只有获认可的 AHB 开发者才能访问单条记录。\n\n我们发布的是汇总统计，其中用户名会被匿名化。客户端与服务端代码可在我们的 Sourceforge 仓库中公开查看。\n\t\n\t我们不会收集 IP/MAC 地址、计算机名或密码。" },
         };
 
         private static bool started;
+        private static Timer timer;
 
         public static void Start()
         {
             if (started) return;
             started = true;
             Application.Idle += OnIdle;
+            // WinForms Timer ticks inside modal message loops too, so ShowDialog windows get translated.
+            timer = new Timer { Interval = 250 };
+            timer.Tick += delegate { TranslateOpenForms(); };
+            timer.Start();
             TranslateOpenForms();
         }
 
@@ -291,6 +434,18 @@ namespace AutoWikiBrowser
             {
                 foreach (ToolStripItem item in cms.Items)
                     TranslateItem(item);
+            }
+
+            // Translate list-view column captions (e.g. Profiles) without touching row data.
+            ListView lv = c as ListView;
+            if (lv != null)
+            {
+                foreach (ColumnHeader col in lv.Columns)
+                {
+                    string t;
+                    if (col != null && Map.TryGetValue(col.Text, out t))
+                        col.Text = t;
+                }
             }
 
             TabControl tc = c as TabControl;
