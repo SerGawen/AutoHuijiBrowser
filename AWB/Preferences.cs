@@ -86,8 +86,15 @@ namespace AutoWikiBrowser
             cmboLang.Items.Add("en");
             cmboLang.SelectedItem = "en";
             cmboCustomProject.Items.Clear();
-            cmboCustomProject.Items.Add("www.huijiwiki.com/w/");
-            cmboCustomProject.Text = "www.huijiwiki.com/w/";
+            // AHB: reuse upstream AWB's Fandom/Wikia-style site prefix control:
+            // [prefix] .huijiwiki.com
+            string prefix = HuijiSettings.NormalizeSitePrefix(customproj);
+            cmboCustomProject.Items.Add(prefix);
+            cmboCustomProject.Text = prefix;
+            lblPostfix.Text = ".huijiwiki.com";
+            lblPostfix.Visible = true;
+            lblLang.Text = "前缀：";
+            lblLang.Visible = true;
             cmboProtocol.Items.Clear();
             cmboProtocol.Items.Add("https://");
             cmboProtocol.Items.Add("http://");
@@ -95,7 +102,7 @@ namespace AutoWikiBrowser
             lblProject.Text = "站点：灰机 Wiki（固定）";
             cmboProject.Visible = false;
             cmboLang.Visible = false;
-            cmboCustomProject.Visible = false;
+            cmboCustomProject.Visible = true;
             cmboProtocol.Visible = false;
         }
 
@@ -111,13 +118,18 @@ namespace AutoWikiBrowser
             get { return (ProjectEnum) Enum.Parse(typeof(ProjectEnum), cmboProject.SelectedItem.ToString()); }
         }
 
-        public string CustomProject
+        public string SitePrefix
         {
             get
             {
-                FixCustomProject();
-                return cmboCustomProject.Text;
+                string prefix = HuijiSettings.NormalizeSitePrefix(cmboCustomProject.Text);
+                return HuijiSettings.IsValidSitePrefix(prefix) ? prefix : HuijiSettings.DefaultSitePrefix;
             }
+        }
+
+        public string CustomProject
+        {
+            get { return HuijiSettings.CustomProjectFor(SitePrefix); }
         }
 
         /// <summary>
@@ -140,15 +152,11 @@ namespace AutoWikiBrowser
 
         private void FixCustomProject()
         {
-            string proj = CustomProjectRegex.Replace(cmboCustomProject.Text.Trim(), "$1$2");
-
-            proj = proj.TrimEnd('/');
-            if (Project.Equals(ProjectEnum.custom)) // we shouldn't screw up Wikia/Fandom
-            {
-                proj += "/";
-            }
-
-            cmboCustomProject.Text = proj;
+            // AHB: cmboCustomProject holds the Huiji site prefix only; lblPostfix shows ".huijiwiki.com".
+            string prefix = HuijiSettings.NormalizeSitePrefix(cmboCustomProject.Text);
+            if (!HuijiSettings.IsValidSitePrefix(prefix))
+                prefix = HuijiSettings.DefaultSitePrefix;
+            cmboCustomProject.Text = prefix;
         }
 
         private void cmboProject_SelectedIndexChanged(object sender, EventArgs e)

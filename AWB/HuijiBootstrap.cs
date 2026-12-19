@@ -226,8 +226,7 @@ namespace AutoWikiBrowser
 
     internal sealed class HuijiSettingsDialog : Form
     {
-        private readonly TextBox tbSitePrefix;
-        private readonly Label lblPreview;
+        private readonly string sitePrefix;
         private readonly TextBox tbHuijiKey;
         private readonly CheckBox cbTranslate;
 
@@ -242,24 +241,16 @@ namespace AutoWikiBrowser
             MinimizeBox = false;
             ShowInTaskbar = false;
             Font = new Font("Microsoft YaHei", 9F);
+            sitePrefix = s.SitePrefix;
 
-            int w = 500, y = 16;
-            Controls.Add(new Label { Text = "站点二级前缀（主站填 www；子站填其前缀，例如 dragonpit4）", Left = 20, Top = y, Width = w - 40 });
-            y += 22;
-            tbSitePrefix = new TextBox { Left = 20, Top = y, Width = 150, Text = s.SitePrefix };
-            Controls.Add(tbSitePrefix);
-            lblPreview = new Label { Left = 180, Top = y + 3, Width = w - 200, Height = 22, Text = PreviewUrl(s.SitePrefix), ForeColor = SystemColors.GrayText };
-            Controls.Add(lblPreview);
-            tbSitePrefix.TextChanged += delegate { lblPreview.Text = PreviewUrl(tbSitePrefix.Text); };
-            y += 32;
-
+            int w = 480, y = 16;
             Controls.Add(new Label { Text = "灰机授权 Key / X-Huiji-Key（hj_ 开头；驾驶室 → 个人中心 → API 管理）", Left = 20, Top = y, Width = w - 40 });
             y += 22;
             tbHuijiKey = new TextBox { Left = 20, Top = y, Width = w - 40, Text = s.HuijiKey, UseSystemPasswordChar = true };
             Controls.Add(tbHuijiKey);
             y += 30;
 
-            Controls.Add(new Label { Text = "X-authkey 已内置并自动附加到灰机请求，无需设置。", Left = 20, Top = y, Width = w - 40, ForeColor = SystemColors.GrayText });
+            Controls.Add(new Label { Text = "X-authkey 已内置并自动附加；站点前缀请在「首选项 → 站点」设置。", Left = 20, Top = y, Width = w - 40, ForeColor = SystemColors.GrayText });
             y += 24;
 
             cbTranslate = new CheckBox { Text = "中文界面：替换已知英文菜单/按钮（只改界面文字，不改文章内容）", Left = 20, Top = y, Width = w - 40, Checked = s.TranslateUI };
@@ -277,30 +268,17 @@ namespace AutoWikiBrowser
             Controls.AddRange(new Control[] { btnTest, btnOk, btnCancel });
             btnOk.Click += delegate
             {
-                string prefix = HuijiSettings.NormalizeSitePrefix(tbSitePrefix.Text);
-                if (!HuijiSettings.IsValidSitePrefix(prefix))
-                {
-                    MessageBox.Show(this, "站点前缀格式不正确，只能包含小写字母、数字和连字符（-）。", "灰机 Wiki 认证设置",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                tbSitePrefix.Text = prefix;
                 Result = Collect();
                 DialogResult = DialogResult.OK;
                 Close();
             };
         }
 
-        private static string PreviewUrl(string raw)
-        {
-            return "→ https://" + HuijiSettings.NormalizeSitePrefix(raw) + ".huijiwiki.com/w/";
-        }
-
         private HuijiSettings Collect()
         {
             HuijiSettings s = new HuijiSettings();
             s.HuijiKey = tbHuijiKey.Text.Trim();
-            s.SitePrefix = HuijiSettings.NormalizeSitePrefix(tbSitePrefix.Text);
+            s.SitePrefix = sitePrefix;
             s.TranslateUI = cbTranslate.Checked;
             return s;
         }
@@ -387,8 +365,6 @@ namespace AutoWikiBrowser
                         if (dlg.ShowDialog(owner) == DialogResult.OK && dlg.Result != null)
                         {
                             HuijiAuthState.SaveToFile(dlg.Result);
-                            MainForm mf = owner as MainForm;
-                            if (mf != null) mf.ApplyHuijiSite(dlg.Result.SitePrefix);
                             MessageBox.Show("设置已保存，立即生效。", "AutoHuijiBrowser");
                         }
                     }

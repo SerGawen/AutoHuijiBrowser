@@ -3244,6 +3244,15 @@ font-size: 150%;'>No changes</h2><p>Press the ""Skip"" button below to skip to t
 
                 alertPreferences = myPrefs.AlertPreferences;
 
+                // AHB: persist Huiji site prefix chosen in Preferences -> Site into HuijiAuth.config.
+                string newPrefix = myPrefs.SitePrefix;
+                if (!string.Equals(newPrefix, HuijiAuthState.Snapshot.SitePrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    HuijiSettings hs = HuijiAuthState.Snapshot.Clone();
+                    hs.SitePrefix = newPrefix;
+                    HuijiAuthState.SaveToFile(hs);
+                }
+
                 if (myPrefs.Language != Variables.LangCode || myPrefs.Project != Variables.Project
                     || (myPrefs.CustomProject != Variables.CustomProject) || (myPrefs.Protocol != Variables.Protocol))
                 {

@@ -4,9 +4,9 @@
 
 ## 功能特性
 
-- **灰机 Wiki 专用**：首选项移除维基百科等平台/语言选择，固定为 `Custom + https://`，并支持在认证设置中选择/填写二级站点前缀（`www` 主站或 `dragonpit4` 这样的子站前缀，对应 `https://<prefix>.huijiwiki.com/w/`）。
+- **灰机 Wiki 专用**：首选项移除维基百科等平台/语言选择，固定为 `Custom + https://`；站点二级前缀沿用 AWB 原有的前缀输入框（`首选项 → 站点`），后缀显示 `.huijiwiki.com`。主站填 `www`，子站填其前缀（如 `dragonpit4`），对应 `https://<prefix>.huijiwiki.com/w/`。
 - **自动附加过 CDN 认证头**：`X-authkey` 已内置在程序里，自动附加到所有 `*.huijiwiki.com` 请求，界面不需要也不提供填写项，不会发送到其他域名。
-- **只需配置 X-Huiji-Key**：在「选项 → 灰机 Wiki 认证设置…」中只需填 `hj_` 开头的灰机授权 Key 和站点前缀；Key 同时以 `X-Cockpit-Api-Key` 和 `X-Huiji-Key` 发送，内置「测试连接」。
+- **只需配置 X-Huiji-Key**：在「选项 → 灰机 Wiki 认证设置…」中只需填 `hj_` 开头的灰机授权 Key；Key 同时以 `X-Cockpit-Api-Key` 和 `X-Huiji-Key` 发送，内置「测试连接」。
 - **内置中文界面**：运行时精确替换约 230 条已知英文界面标签，不修改编辑框中的文章内容，可在设置中关闭。
 - **离线可启动**：启动不访问 `en.wikipedia.org`；未登录或未填 Key 时不会弹出阻塞式连接错误，而是记录日志并使用离线默认命名空间继续运行。
 - **不依赖 MSBuild 的构建脚本**：使用 Roslyn `csc.exe` 与 `ResGen.exe` 直接编译，适合没有完整 Visual Studio IDE 的环境。
@@ -26,11 +26,9 @@
    copy Default.huiji.xml "%LOCALAPPDATA%\AutoHuijiBrowser\Default.xml"
    ```
 3. 运行 `AutoHuijiBrowser.exe`。
-4. 打开菜单 **选项 → 灰机 Wiki 认证设置…**：
-   - **站点二级前缀**：主站填 `www`；子站填其前缀（如 `dragonpit4`），窗口会显示对应地址 `https://<prefix>.huijiwiki.com/w/`
-   - **灰机授权 Key / X-Huiji-Key**：填 `hj_` 开头的 Key
-   - 点击「测试连接」，保存后站点立即切换
-5. 正常登录使用。
+4. 打开 **选项 → 首选项 → 站点**，在站点前输入框填写二级前缀（默认 `www`，右侧固定后缀 `.huijiwiki.com`），点击确定。
+5. 打开 **选项 → 灰机 Wiki 认证设置…**，填写 `hj_` 开头的 **灰机授权 Key / X-Huiji-Key**，点击「测试连接」，保存。
+6. 正常登录使用。
 
 > 未登录且未填 Key 时，灰机 API 可能返回 `huiji-gate-denied`（接口不对匿名程序化访问开放），这是预期行为；登录或填写有效 Key 后即可正常加载站点信息。
 
