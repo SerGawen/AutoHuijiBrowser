@@ -146,7 +146,12 @@ namespace WikiFunctions
             // simple (string) cast of line above fails under Mono so do more verbosely
             siteinfoOutput = (cacheResult == null ? "" : cacheResult.ToString());
 
-            return !string.IsNullOrEmpty(siteinfoOutput);
+            // AHB: never reuse cached API error responses (e.g. Huiji huiji-gate-denied before login).
+            if (string.IsNullOrEmpty(siteinfoOutput) || siteinfoOutput.Contains("<error") ||
+                siteinfoOutput.Contains("huiji-gate-denied") || siteinfoOutput.Contains("readapidenied"))
+                return false;
+
+            return true;
         }
 
         /// <summary>
@@ -159,6 +164,10 @@ namespace WikiFunctions
 
             // readapidenied API error check for private wikis that require login for any query
             if (string.IsNullOrEmpty(siteinfoOutput) || siteinfoOutput.Contains("readapidenied"))
+                return false;
+
+            // AHB: don't cache API error responses such as Huiji's huiji-gate-denied.
+            if (siteinfoOutput.Contains("<error") || siteinfoOutput.Contains("huiji-gate-denied"))
                 return false;
 
             // cache successful result

@@ -19,3 +19,4 @@
 
 完整源码及构建脚本即本仓库。使用 build.py 可通过 Roslyn csc + ResGen 重新构建，不依赖 MSBuild；使用 package.py 生成发行目录 dist/。
 10. 构建改为 WinExe 子系统（/target:winexe），启动 AutoHuijiBrowser.exe 不再附带命令行黑框窗口。
+11. 修复登录后仍无法加载站点：不再把灰机匿名访问的 huiji-gate-denied 错误响应缓存进 ObjectCache（有效期 5 天）；读取到错误缓存会自动丢弃并重新请求，登录后的站点信息可正常加载。
