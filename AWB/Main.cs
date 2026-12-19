@@ -3304,6 +3304,14 @@ font-size: 150%;'>No changes</h2><p>Press the ""Skip"" button below to skip to t
         /// <param name="project"></param>
         /// <param name="customProject"></param>
         /// <param name="protocol"></param>
+        /// <summary>Applies a new Huiji site prefix immediately after saving auth settings.</summary>
+        public void ApplyHuijiSite(string sitePrefix)
+        {
+            string custom = HuijiSettings.CustomProjectFor(sitePrefix);
+            if (!string.Equals(Variables.CustomProject, custom, StringComparison.OrdinalIgnoreCase))
+                SetProject(Variables.LangCode, ProjectEnum.custom, custom, "https://");
+        }
+
         private void SetProject(string code, ProjectEnum project, string customProject, string protocol)
         {
             SplashScreen.SetProgress(81);

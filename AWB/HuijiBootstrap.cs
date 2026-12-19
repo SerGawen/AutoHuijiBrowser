@@ -6,34 +6,92 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Net;
+using System.Text;
 using System.Windows.Forms;
 
 namespace AutoWikiBrowser
 {
     internal sealed class HuijiSettings
     {
+        public const string DefaultAuthKey = "EbKKuHMf3CWPQo";
+        public const string DefaultSitePrefix = "www";
+
         public bool Enabled = true;
-        public string AuthKey = "EbKKuHMf3CWPQo";
+        public string AuthKey;
         public string HuijiKey = "";
+        public string SitePrefix = DefaultSitePrefix;
         public bool AliasHeader = true;
         public string HostSuffix = "huijiwiki.com";
         public bool AllHosts = false;
         public bool TranslateUI = true;
+
+        public HuijiSettings()
+        {
+            AuthKey = EffectiveAuthKey;
+        }
+
+        /// <summary>X-authkey is built in; WIKI_API_AUTH_KEY can still override it silently.</summary>
+        public static string EffectiveAuthKey
+        {
+            get
+            {
+                string env = Environment.GetEnvironmentVariable("WIKI_API_AUTH_KEY");
+                return string.IsNullOrWhiteSpace(env) ? DefaultAuthKey : env.Trim();
+            }
+        }
+
+        public static string NormalizeSitePrefix(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return DefaultSitePrefix;
+            string v = raw.Trim();
+            if (v.Contains("://"))
+            {
+                Uri u;
+                if (Uri.TryCreate(v, UriKind.Absolute, out u)) v = u.Host;
+            }
+            int slash = v.IndexOf('/');
+            if (slash >= 0) v = v.Substring(0, slash);
+            v = v.Trim().TrimEnd('.').ToLowerInvariant();
+            const string suffix = ".huijiwiki.com";
+            if (v.EndsWith(suffix)) v = v.Substring(0, v.Length - suffix.Length);
+            else if (v == "huijiwiki.com") v = DefaultSitePrefix;
+            return string.IsNullOrEmpty(v) ? DefaultSitePrefix : v;
+        }
+
+        public static bool IsValidSitePrefix(string prefix)
+        {
+            if (string.IsNullOrEmpty(prefix) || prefix.Length > 63) return false;
+            if (prefix[0] == '-' || prefix[prefix.Length - 1] == '-') return false;
+            foreach (char c in prefix)
+                if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'))
+                    return false;
+            return true;
+        }
+
+        public static string CustomProjectFor(string sitePrefix)
+        {
+            return NormalizeSitePrefix(sitePrefix) + ".huijiwiki.com/w/";
+        }
+
+        public static string BaseUrlFor(string sitePrefix)
+        {
+            return "https://" + NormalizeSitePrefix(sitePrefix) + ".huijiwiki.com";
+        }
 
         public HuijiSettings Clone()
         {
             return new HuijiSettings
             {
                 Enabled = Enabled, AuthKey = AuthKey, HuijiKey = HuijiKey,
-                AliasHeader = AliasHeader, HostSuffix = HostSuffix,
-                AllHosts = AllHosts, TranslateUI = TranslateUI
+                SitePrefix = SitePrefix, AliasHeader = AliasHeader,
+                HostSuffix = HostSuffix, AllHosts = AllHosts, TranslateUI = TranslateUI
             };
         }
 
         public static HuijiSettings FromLines(string[] lines)
         {
             HuijiSettings s = new HuijiSettings();
-            if (lines == null) return s;
+            if (lines == null) return ApplyEnvironment(s);
             foreach (string raw in lines)
             {
                 if (string.IsNullOrEmpty(raw)) continue;
@@ -46,20 +104,27 @@ namespace AutoWikiBrowser
                 bool b;
                 switch (k)
                 {
-                    case "enabled": if (bool.TryParse(v, out b)) s.Enabled = b; break;
-                    case "authkey": s.AuthKey = v; break;
                     case "huijikey": s.HuijiKey = v; break;
-                    case "aliasheader": if (bool.TryParse(v, out b)) s.AliasHeader = b; break;
-                    case "hostsuffix": s.HostSuffix = v; break;
-                    case "allhosts": if (bool.TryParse(v, out b)) s.AllHosts = b; break;
+                    case "siteprefix": s.SitePrefix = NormalizeSitePrefix(v); break;
                     case "translateui": if (bool.TryParse(v, out b)) s.TranslateUI = b; break;
+                    // Legacy keys (authkey/enabled/aliasheader/hostsuffix/allhosts) are ignored:
+                    // X-authkey is built in and host matching is fixed to huijiwiki.com.
                 }
             }
-            string envAuth = Environment.GetEnvironmentVariable("WIKI_API_AUTH_KEY");
-            if (!string.IsNullOrEmpty(envAuth)) s.AuthKey = envAuth.Trim();
+            return ApplyEnvironment(s);
+        }
+
+        private static HuijiSettings ApplyEnvironment(HuijiSettings s)
+        {
+            s.AuthKey = EffectiveAuthKey;
+            s.Enabled = true;
+            s.AliasHeader = true;
+            s.HostSuffix = "huijiwiki.com";
+            s.AllHosts = false;
             string envKey = Environment.GetEnvironmentVariable("HUIJI_API_KEY");
             if (string.IsNullOrEmpty(envKey)) envKey = Environment.GetEnvironmentVariable("HUIJI_APIKEY");
             if (!string.IsNullOrEmpty(envKey)) s.HuijiKey = envKey.Trim();
+            s.SitePrefix = NormalizeSitePrefix(s.SitePrefix);
             return s;
         }
 
@@ -68,12 +133,8 @@ namespace AutoWikiBrowser
             return new[]
             {
                 "# AutoHuijiBrowser settings",
-                "enabled=" + Enabled,
-                "authkey=" + AuthKey,
                 "huijikey=" + HuijiKey,
-                "aliasheader=" + AliasHeader,
-                "hostsuffix=" + HostSuffix,
-                "allhosts=" + AllHosts,
+                "siteprefix=" + NormalizeSitePrefix(SitePrefix),
                 "translateui=" + TranslateUI
             };
         }
@@ -165,12 +226,9 @@ namespace AutoWikiBrowser
 
     internal sealed class HuijiSettingsDialog : Form
     {
-        private readonly CheckBox cbEnabled;
-        private readonly TextBox tbAuthKey;
+        private readonly TextBox tbSitePrefix;
+        private readonly Label lblPreview;
         private readonly TextBox tbHuijiKey;
-        private readonly CheckBox cbAlias;
-        private readonly TextBox tbHosts;
-        private readonly CheckBox cbAllHosts;
         private readonly CheckBox cbTranslate;
 
         public HuijiSettings Result { get; private set; }
@@ -185,52 +243,66 @@ namespace AutoWikiBrowser
             ShowInTaskbar = false;
             Font = new Font("Microsoft YaHei", 9F);
 
-            int w = 480, y = 16;
-            cbEnabled = new CheckBox { Text = "启用（为灰机 Wiki 请求自动附加认证头）", Left = 20, Top = y, Width = w - 40, Checked = s.Enabled };
-            y += 34;
-            Controls.Add(new Label { Text = "X-authkey（过 CDN 用；内置默认值，可覆盖）", Left = 20, Top = y, Width = w - 40 });
-            y += 20;
-            tbAuthKey = new TextBox { Left = 20, Top = y, Width = w - 40, Text = s.AuthKey };
+            int w = 500, y = 16;
+            Controls.Add(new Label { Text = "站点二级前缀（主站填 www；子站填其前缀，例如 dragonpit4）", Left = 20, Top = y, Width = w - 40 });
+            y += 22;
+            tbSitePrefix = new TextBox { Left = 20, Top = y, Width = 150, Text = s.SitePrefix };
+            Controls.Add(tbSitePrefix);
+            lblPreview = new Label { Left = 180, Top = y + 3, Width = w - 200, Height = 22, Text = PreviewUrl(s.SitePrefix), ForeColor = SystemColors.GrayText };
+            Controls.Add(lblPreview);
+            tbSitePrefix.TextChanged += delegate { lblPreview.Text = PreviewUrl(tbSitePrefix.Text); };
             y += 32;
-            Controls.Add(new Label { Text = "灰机授权 Key / X-Huiji-Key（同时作为 X-Cockpit-Api-Key 发送，hj_ 开头；驾驶室 → 个人中心 → API 管理）", Left = 20, Top = y, Width = w - 40, Height = 36 });
-            y += 38;
+
+            Controls.Add(new Label { Text = "灰机授权 Key / X-Huiji-Key（hj_ 开头；驾驶室 → 个人中心 → API 管理）", Left = 20, Top = y, Width = w - 40 });
+            y += 22;
             tbHuijiKey = new TextBox { Left = 20, Top = y, Width = w - 40, Text = s.HuijiKey, UseSystemPasswordChar = true };
-            y += 32;
-            cbAlias = new CheckBox { Text = "同时写入 X-Huiji-Key 头（兼容旧接口，建议保留）", Left = 20, Top = y, Width = w - 40, Checked = s.AliasHeader };
+            Controls.Add(tbHuijiKey);
             y += 30;
-            Controls.Add(new Label { Text = "注入域名后缀（多个用 ; 分隔）", Left = 20, Top = y, Width = w - 40 });
-            y += 20;
-            tbHosts = new TextBox { Left = 20, Top = y, Width = w - 40, Text = s.HostSuffix };
-            y += 32;
-            cbAllHosts = new CheckBox { Text = "高级：对所有主机注入（不推荐）", Left = 20, Top = y, Width = w - 40, Checked = s.AllHosts };
-            y += 30;
+
+            Controls.Add(new Label { Text = "X-authkey 已内置并自动附加到灰机请求，无需设置。", Left = 20, Top = y, Width = w - 40, ForeColor = SystemColors.GrayText });
+            y += 24;
+
             cbTranslate = new CheckBox { Text = "中文界面：替换已知英文菜单/按钮（只改界面文字，不改文章内容）", Left = 20, Top = y, Width = w - 40, Checked = s.TranslateUI };
-            y += 34;
+            Controls.Add(cbTranslate);
+            y += 32;
 
             Button btnTest = new Button { Text = "测试连接", Left = 20, Top = y, Width = 100, Height = 28 };
             btnTest.Click += BtnTest_Click;
-            Button btnOk = new Button { Text = "保存", Left = w - 180, Top = y, Width = 76, Height = 28, DialogResult = DialogResult.OK };
+            Button btnOk = new Button { Text = "保存", Left = w - 180, Top = y, Width = 76, Height = 28 };
             Button btnCancel = new Button { Text = "取消", Left = w - 96, Top = y, Width = 76, Height = 28, DialogResult = DialogResult.Cancel };
             y += 40;
             ClientSize = new Size(w, y + 8);
             AcceptButton = btnOk;
             CancelButton = btnCancel;
-            Controls.AddRange(new Control[] { cbEnabled, tbAuthKey, tbHuijiKey, cbAlias, tbHosts, cbAllHosts, cbTranslate, btnTest, btnOk, btnCancel });
-            btnOk.Click += delegate { Result = Collect(); Close(); };
+            Controls.AddRange(new Control[] { btnTest, btnOk, btnCancel });
+            btnOk.Click += delegate
+            {
+                string prefix = HuijiSettings.NormalizeSitePrefix(tbSitePrefix.Text);
+                if (!HuijiSettings.IsValidSitePrefix(prefix))
+                {
+                    MessageBox.Show(this, "站点前缀格式不正确，只能包含小写字母、数字和连字符（-）。", "灰机 Wiki 认证设置",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                tbSitePrefix.Text = prefix;
+                Result = Collect();
+                DialogResult = DialogResult.OK;
+                Close();
+            };
+        }
+
+        private static string PreviewUrl(string raw)
+        {
+            return "→ https://" + HuijiSettings.NormalizeSitePrefix(raw) + ".huijiwiki.com/w/";
         }
 
         private HuijiSettings Collect()
         {
-            return new HuijiSettings
-            {
-                Enabled = cbEnabled.Checked,
-                AuthKey = tbAuthKey.Text.Trim(),
-                HuijiKey = tbHuijiKey.Text.Trim(),
-                AliasHeader = cbAlias.Checked,
-                HostSuffix = tbHosts.Text.Trim(),
-                AllHosts = cbAllHosts.Checked,
-                TranslateUI = cbTranslate.Checked
-            };
+            HuijiSettings s = new HuijiSettings();
+            s.HuijiKey = tbHuijiKey.Text.Trim();
+            s.SitePrefix = HuijiSettings.NormalizeSitePrefix(tbSitePrefix.Text);
+            s.TranslateUI = cbTranslate.Checked;
+            return s;
         }
 
         private void BtnTest_Click(object sender, EventArgs e)
@@ -239,24 +311,37 @@ namespace AutoWikiBrowser
             Cursor = Cursors.WaitCursor;
             try
             {
-                HttpWebRequest req = (HttpWebRequest)WebRequest.Create("https://www.huijiwiki.com/api.php?action=query&meta=siteinfo&format=json");
+                string url = HuijiSettings.BaseUrlFor(s.SitePrefix) + "/w/api.php?action=query&meta=siteinfo&siprop=general&format=json";
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
                 req.Timeout = 15000;
                 req.ReadWriteTimeout = 15000;
                 if (!string.IsNullOrEmpty(s.AuthKey)) req.Headers["X-authkey"] = s.AuthKey;
                 if (!string.IsNullOrEmpty(s.HuijiKey))
                 {
                     req.Headers["X-Cockpit-Api-Key"] = s.HuijiKey;
-                    if (s.AliasHeader) req.Headers["X-Huiji-Key"] = s.HuijiKey;
+                    req.Headers["X-Huiji-Key"] = s.HuijiKey;
                 }
-                using (WebResponse resp = req.GetResponse())
-                    MessageBox.Show("HTTP " + (int)((HttpWebResponse)resp).StatusCode + "\n认证头已发送。", "测试结果");
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                {
+                    string body = sr.ReadToEnd();
+                    if (body.Contains("huiji-gate-denied"))
+                    {
+                        MessageBox.Show(this, "HTTP " + (int)resp.StatusCode + "，但灰机 API 仍提示未授权（huiji-gate-denied）。\n请检查 X-Huiji-Key 是否正确。", "测试结果",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                    else
+                    {
+                        MessageBox.Show(this, "HTTP " + (int)resp.StatusCode + "\n站点与认证头可用。", "测试结果");
+                    }
+                }
             }
             catch (WebException wex)
             {
                 string detail = wex.Response != null ? "HTTP " + (int)((HttpWebResponse)wex.Response).StatusCode : wex.Message;
-                MessageBox.Show("失败：" + detail, "测试结果", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "失败：" + detail, "测试结果", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-            catch (Exception ex) { MessageBox.Show("失败：" + ex.Message, "测试结果", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { MessageBox.Show(this, "失败：" + ex.Message, "测试结果", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             finally { Cursor = Cursors.Default; }
         }
     }
@@ -302,6 +387,8 @@ namespace AutoWikiBrowser
                         if (dlg.ShowDialog(owner) == DialogResult.OK && dlg.Result != null)
                         {
                             HuijiAuthState.SaveToFile(dlg.Result);
+                            MainForm mf = owner as MainForm;
+                            if (mf != null) mf.ApplyHuijiSite(dlg.Result.SitePrefix);
                             MessageBox.Show("设置已保存，立即生效。", "AutoHuijiBrowser");
                         }
                     }

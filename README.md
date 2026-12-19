@@ -4,9 +4,9 @@
 
 ## 功能特性
 
-- **固定灰机 Wiki**：首选项移除维基百科等平台/语言选择，固定为 `Custom + https:// + www.huijiwiki.com/w/`。
-- **自动附加过 CDN 认证头**：对所有 `*.huijiwiki.com` 请求自动写入 `X-authkey`（内置默认值，可在设置中覆盖），不会把密钥发送到其他域名。
-- **支持灰机授权 Key（请求与计费）**：在「选项 → 灰机 Wiki 认证设置…」中填入 `hj_` 开头的 Key，会以 `X-Cockpit-Api-Key` 发送，并同时写入 `X-Huiji-Key` 兼容旧接口；内置「测试连接」。
+- **灰机 Wiki 专用**：首选项移除维基百科等平台/语言选择，固定为 `Custom + https://`，并支持在认证设置中选择/填写二级站点前缀（`www` 主站或 `dragonpit4` 这样的子站前缀，对应 `https://<prefix>.huijiwiki.com/w/`）。
+- **自动附加过 CDN 认证头**：`X-authkey` 已内置在程序里，自动附加到所有 `*.huijiwiki.com` 请求，界面不需要也不提供填写项，不会发送到其他域名。
+- **只需配置 X-Huiji-Key**：在「选项 → 灰机 Wiki 认证设置…」中只需填 `hj_` 开头的灰机授权 Key 和站点前缀；Key 同时以 `X-Cockpit-Api-Key` 和 `X-Huiji-Key` 发送，内置「测试连接」。
 - **内置中文界面**：运行时精确替换约 230 条已知英文界面标签，不修改编辑框中的文章内容，可在设置中关闭。
 - **离线可启动**：启动不访问 `en.wikipedia.org`；未登录或未填 Key 时不会弹出阻塞式连接错误，而是记录日志并使用离线默认命名空间继续运行。
 - **不依赖 MSBuild 的构建脚本**：使用 Roslyn `csc.exe` 与 `ResGen.exe` 直接编译，适合没有完整 Visual Studio IDE 的环境。
@@ -26,17 +26,20 @@
    copy Default.huiji.xml "%LOCALAPPDATA%\AutoHuijiBrowser\Default.xml"
    ```
 3. 运行 `AutoHuijiBrowser.exe`。
-4. 打开菜单 **选项 → 灰机 Wiki 认证设置…**，填入灰机授权 Key（`hj_` 开头），点击「测试连接」，保存后重启。
-5. 在「选项 → 首选项」中确认站点为 `https://www.huijiwiki.com/w/`，然后正常登录使用。
+4. 打开菜单 **选项 → 灰机 Wiki 认证设置…**：
+   - **站点二级前缀**：主站填 `www`；子站填其前缀（如 `dragonpit4`），窗口会显示对应地址 `https://<prefix>.huijiwiki.com/w/`
+   - **灰机授权 Key / X-Huiji-Key**：填 `hj_` 开头的 Key
+   - 点击「测试连接」，保存后站点立即切换
+5. 正常登录使用。
 
-> 未填 Key 时，灰机 API 可能返回 `huiji-gate-denied`（接口不对匿名程序化访问开放），这是预期行为；填写有效 Key 后即可正常加载站点信息。
+> 未登录且未填 Key 时，灰机 API 可能返回 `huiji-gate-denied`（接口不对匿名程序化访问开放），这是预期行为；登录或填写有效 Key 后即可正常加载站点信息。
 
 ## 配置文件
 
-- **默认偏好配置**：`%LOCALAPPDATA%\AutoHuijiBrowser\Default.xml`（模板见仓库内 `Default.huiji.xml`）
-- **灰机认证配置**：程序目录下的 `HuijiAuth.config`（纯文本 `key=value`，请勿提交到 Git）
+- **默认偏好配置**：`%LOCALAPPDATA%\AutoHuijiBrowser\Default.xml`（模板见仓库内 `Default.huiji.xml`；实际站点以认证设置中的二级前缀为准）
+- **灰机认证配置**：程序目录下的 `HuijiAuth.config`（纯文本 `key=value`，目前仅保存 `huijikey`、`siteprefix`、`translateui`，请勿提交到 Git）
 - **环境变量覆盖**：
-  - `WIKI_API_AUTH_KEY` → 覆盖 `X-authkey`
+  - `WIKI_API_AUTH_KEY` → 静默覆盖内置 `X-authkey`（一般不需要设置）
   - `HUIJI_API_KEY` / `HUIJI_APIKEY` → 覆盖灰机授权 Key
 - **运行日志**：程序目录 `HuijiAuth.log`（认证与请求头注册）、`AHB-error.log`（站点加载异常等）
 

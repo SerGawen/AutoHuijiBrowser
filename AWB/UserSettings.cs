@@ -493,6 +493,10 @@ namespace AutoWikiBrowser
         private void LoadPrefs(UserPrefs p)
         {
             chkRegExTypo.Checked = false;
+            // AHB: site prefix is configured in Huiji settings; always point the project at <prefix>.huijiwiki.com.
+            p.Project = ProjectEnum.custom;
+            p.Protocol = "https://";
+            p.CustomProject = HuijiSettings.CustomProjectFor(HuijiAuthState.Snapshot.SitePrefix);
             SetProject(p.LanguageCode, p.Project, p.CustomProject, p.Protocol);
             chkRegExTypo.Checked = p.Editprefs.RegexTypoFix;
             Variables.LoginDomain = p.LoginDomain;
