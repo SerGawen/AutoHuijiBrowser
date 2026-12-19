@@ -26,3 +26,4 @@
 15. 弹窗界面补齐汉化：新增约 140 条翻译，覆盖账号档案（Edit Profile / Profiles）、登录、首选项、插件管理、外部程序、错误处理等对话框；使用 WinForms Timer 在模态弹窗循环中也能及时翻译，并翻译档案列表列头。
 16. 站点前缀回归原版 AWB 的 Fandom/Wikia 设计：在「首选项 → 站点」复用原有的前输入框 + 后缀标签（.huijiwiki.com），不再在认证弹窗里另造一套；认证弹窗仅保留 X-Huiji-Key 与中文界面开关。修复站点页遗留的 lblPostfix 占位文字显示。
 17. 重做退出确认弹窗：标题/提示/按钮/复选框全部直接中文化，重新排布标签与按钮，修复原版 lblTimeAndEdits 与 lblDidYouSave 重叠的问题，并显示本次会话运行时长与编辑次数。
+18. 更换默认启动图：按原尺寸 479×301 重新制作蓝色主题启动图，标题改为 AutoHuijiBrowser，副标题改为 The semi-automated Huiji Wiki editor，保留 GPL 声明与地球图标。
