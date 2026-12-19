@@ -327,7 +327,7 @@ namespace AutoWikiBrowser
                 WindowState = (Properties.Settings.Default.WindowState == FormWindowState.Minimized ? FormWindowState.Normal : Properties.Settings.Default.WindowState);
 
                 Plugin.LoadPluginsStartup(this, SplashScreen); // progress 25-50 in LoadPlugins()
-                HuijiBootstrap.AddMenu(pluginsToolStripMenuItem, this);
+                HuijiBootstrap.AddMenu(ToolStripMenuGeneral, this);
                 LoadPrefs(); // progress 50-59 in LoadPrefs()
 
                 Debug();

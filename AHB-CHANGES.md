@@ -7,7 +7,7 @@
 
 1. 品牌改为 AutoHuijiBrowser (AHB)：程序集名、可执行文件名、窗口标题、关于框及用户可见的 AWB 字样改为 AHB / AutoHuijiBrowser；原版权声明与 GPL 许可证保留。
 2. 站点固定为灰机 Wiki：首选项中移除维基百科等平台/语言选择，强制 Custom + https:// + www.huijiwiki.com/w/；新建偏好默认值同样指向灰机 Wiki。
-3. 内置灰机认证：API 请求自动附加 X-authkey（过 CDN）与可配置的 X-Cockpit-Api-Key / X-Huiji-Key；菜单「插件 → 灰机 Wiki 认证设置…」可配置，配置存 HuijiAuth.config，支持环境变量覆盖。
+3. 内置灰机认证：API 请求自动附加 X-authkey（过 CDN）与可配置的 X-Cockpit-Api-Key / X-Huiji-Key；菜单「选项 → 灰机 Wiki 认证设置…」可配置，配置存 HuijiAuth.config，支持环境变量覆盖。
 4. 内置中文界面：运行时只精确替换约 230 条已知英文界面标签，不改动文章内容；可在认证设置中关闭。
 5. 预生成指向灰机 Wiki 的默认设置（Default.huiji.xml），避免启动时访问被 DNS 污染的维基百科。
 6. 离线可启动：移除启动时从 en.wikipedia.org 拉取 interwiki 列表的网络请求，改为内置列表；启动加载灰机站点信息失败时不再弹出阻塞式「Error connecting to wiki」对话框，而是记录到 AHB-error.log 并使用离线默认命名空间继续运行，保持 Huiji 站点配置不回落为维基百科。未登录/未填 Key 时 API 返回 huiji-gate-denied 属正常现象，填写认证信息并重启即可加载站点信息。
@@ -20,3 +20,4 @@
 完整源码及构建脚本即本仓库。使用 build.py 可通过 Roslyn csc + ResGen 重新构建，不依赖 MSBuild；使用 package.py 生成发行目录 dist/。
 10. 构建改为 WinExe 子系统（/target:winexe），启动 AutoHuijiBrowser.exe 不再附带命令行黑框窗口。
 11. 修复登录后仍无法加载站点：不再把灰机匿名访问的 huiji-gate-denied 错误响应缓存进 ObjectCache（有效期 5 天）；读取到错误缓存会自动丢弃并重新请求，登录后的站点信息可正常加载。
+12. 认证设置从「插件」菜单迁移到核心「选项」菜单首位（选项 → 灰机 Wiki 认证设置…），不再挂在插件入口下；输入框标签明确标注 X-Huiji-Key / X-Cockpit-Api-Key。

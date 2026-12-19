@@ -6,7 +6,7 @@
 
 - **固定灰机 Wiki**：首选项移除维基百科等平台/语言选择，固定为 `Custom + https:// + www.huijiwiki.com/w/`。
 - **自动附加过 CDN 认证头**：对所有 `*.huijiwiki.com` 请求自动写入 `X-authkey`（内置默认值，可在设置中覆盖），不会把密钥发送到其他域名。
-- **支持灰机授权 Key（请求与计费）**：在「插件 → 灰机 Wiki 认证设置…」中填入 `hj_` 开头的 Key，会以 `X-Cockpit-Api-Key` 发送，并同时写入 `X-Huiji-Key` 兼容旧接口；内置「测试连接」。
+- **支持灰机授权 Key（请求与计费）**：在「选项 → 灰机 Wiki 认证设置…」中填入 `hj_` 开头的 Key，会以 `X-Cockpit-Api-Key` 发送，并同时写入 `X-Huiji-Key` 兼容旧接口；内置「测试连接」。
 - **内置中文界面**：运行时精确替换约 230 条已知英文界面标签，不修改编辑框中的文章内容，可在设置中关闭。
 - **离线可启动**：启动不访问 `en.wikipedia.org`；未登录或未填 Key 时不会弹出阻塞式连接错误，而是记录日志并使用离线默认命名空间继续运行。
 - **不依赖 MSBuild 的构建脚本**：使用 Roslyn `csc.exe` 与 `ResGen.exe` 直接编译，适合没有完整 Visual Studio IDE 的环境。
@@ -26,7 +26,7 @@
    copy Default.huiji.xml "%LOCALAPPDATA%\AutoHuijiBrowser\Default.xml"
    ```
 3. 运行 `AutoHuijiBrowser.exe`。
-4. 打开菜单 **插件 → 灰机 Wiki 认证设置…**，填入灰机授权 Key（`hj_` 开头），点击「测试连接」，保存后重启。
+4. 打开菜单 **选项 → 灰机 Wiki 认证设置…**，填入灰机授权 Key（`hj_` 开头），点击「测试连接」，保存后重启。
 5. 在「选项 → 首选项」中确认站点为 `https://www.huijiwiki.com/w/`，然后正常登录使用。
 
 > 未填 Key 时，灰机 API 可能返回 `huiji-gate-denied`（接口不对匿名程序化访问开放），这是预期行为；填写有效 Key 后即可正常加载站点信息。
@@ -80,7 +80,7 @@ AHB-CHANGES.md       相对上游 AutoWikiBrowser 的修改说明
 确认已填写灰机授权 Key 并重启；若仍失败，查看程序目录下 `AHB-error.log` 中的异常详情。未认证时程序会继续以离线模式启动，不影响填写配置。
 
 **界面还是英文？**
-在「插件 → 灰机 Wiki 认证设置…」中勾选「中文界面」，保存并重启。
+在「选项 → 灰机 Wiki 认证设置…」中勾选「中文界面」，保存并重启。
 
 **为什么没有维基百科等平台选项？**
 本分支只面向灰机 Wiki，平台配置已在首选项和启动逻辑中裁剪。

@@ -192,11 +192,11 @@ namespace AutoWikiBrowser
             y += 20;
             tbAuthKey = new TextBox { Left = 20, Top = y, Width = w - 40, Text = s.AuthKey };
             y += 32;
-            Controls.Add(new Label { Text = "灰机授权 Key（X-Cockpit-Api-Key，hj_ 开头；驾驶室 → 个人中心 → API 管理）", Left = 20, Top = y, Width = w - 40, Height = 30 });
-            y += 32;
+            Controls.Add(new Label { Text = "灰机授权 Key / X-Huiji-Key（同时作为 X-Cockpit-Api-Key 发送，hj_ 开头；驾驶室 → 个人中心 → API 管理）", Left = 20, Top = y, Width = w - 40, Height = 36 });
+            y += 38;
             tbHuijiKey = new TextBox { Left = 20, Top = y, Width = w - 40, Text = s.HuijiKey, UseSystemPasswordChar = true };
             y += 32;
-            cbAlias = new CheckBox { Text = "同时写入 X-Huiji-Key 头（兼容旧版本，建议保留）", Left = 20, Top = y, Width = w - 40, Checked = s.AliasHeader };
+            cbAlias = new CheckBox { Text = "同时写入 X-Huiji-Key 头（兼容旧接口，建议保留）", Left = 20, Top = y, Width = w - 40, Checked = s.AliasHeader };
             y += 30;
             Controls.Add(new Label { Text = "注入域名后缀（多个用 ; 分隔）", Left = 20, Top = y, Width = w - 40 });
             y += 20;
@@ -287,12 +287,12 @@ namespace AutoWikiBrowser
             }
         }
 
-        public static void AddMenu(ToolStripMenuItem pluginsMenu, Form owner)
+        public static void AddMenu(ToolStripMenuItem optionsMenu, Form owner)
         {
             try
             {
-                if (pluginsMenu == null) return;
-                foreach (ToolStripItem item in pluginsMenu.DropDownItems)
+                if (optionsMenu == null) return;
+                foreach (ToolStripItem item in optionsMenu.DropDownItems)
                     if (item != null && item.Text == "灰机 Wiki 认证设置…") return;
                 ToolStripMenuItem menuItem = new ToolStripMenuItem("灰机 Wiki 认证设置…");
                 menuItem.Click += delegate
@@ -306,7 +306,9 @@ namespace AutoWikiBrowser
                         }
                     }
                 };
-                pluginsMenu.DropDownItems.Add(menuItem);
+                // First-class option (not a plugin): place it at the top of the Options menu.
+                optionsMenu.DropDownItems.Insert(0, new ToolStripSeparator());
+                optionsMenu.DropDownItems.Insert(0, menuItem);
             }
             catch (Exception ex) { HuijiAuthState.Log("添加菜单失败: " + ex.Message); }
         }
