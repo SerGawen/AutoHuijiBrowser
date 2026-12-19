@@ -18,3 +18,5 @@ HuijiAuth.config
 # IDE / local
 .vs/
 *.user
+
+/release/

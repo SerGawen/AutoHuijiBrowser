@@ -92,6 +92,7 @@ AHB-CHANGES.md       相对上游 AutoWikiBrowser 的修改说明
 ## 许可证与致谢
 
 - 本项目是 AutoWikiBrowser 6.5.1 的分支，按 **GNU General Public License v2** 发布；原始版权归 AutoWikiBrowser 及其贡献者所有，详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+- 本分支源代码：<https://github.com/SerGawen/AutoHuijiBrowser>
 - 上游项目：<https://sourceforge.net/projects/autowikibrowser/>
 - 第三方组件：Newtonsoft.Json 13.0.3（MIT License，见 `lib/LICENSE-Newtonsoft.Json.txt`）
 - 本分支的修改与新增功能见 [AHB-CHANGES.md](AHB-CHANGES.md)。
