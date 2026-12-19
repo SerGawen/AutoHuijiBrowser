@@ -288,8 +288,10 @@ namespace WikiFunctions
 
                 Site = new SiteInfo(Editor.SynchronousEditor);
 
-                // load version check page if no status set
-                if (Updater.Result == Updater.AWBEnabledStatus.None)
+                bool isCustomProject = Variables.Project == ProjectEnum.custom;
+
+                // AHB: custom (Huiji) projects do not use the upstream en.wikipedia version check page.
+                if (!isCustomProject && Updater.Result == Updater.AWBEnabledStatus.None)
                 {
                     Updater.CheckForUpdates();
                 }
@@ -306,18 +308,33 @@ namespace WikiFunctions
 
                 Variables.TagEdits = Site.IsAWBTagDefined;
 
-                Updater.WaitForCompletion();
-                Updater.AWBEnabledStatus versionStatus = Updater.Result;
-                VersionCheckPage = Updater.GlobalVersionPage;
-
-                // see if this version is enabled
-                if ((versionStatus & Updater.AWBEnabledStatus.Disabled) == Updater.AWBEnabledStatus.Disabled)
+                if (!isCustomProject)
                 {
-                    return WikiStatusResult.OldVersion;
+                    Updater.WaitForCompletion();
+                    Updater.AWBEnabledStatus versionStatus = Updater.Result;
+                    VersionCheckPage = Updater.GlobalVersionPage;
+
+                    // see if this version is enabled
+                    if ((versionStatus & Updater.AWBEnabledStatus.Disabled) == Updater.AWBEnabledStatus.Disabled)
+                    {
+                        return WikiStatusResult.OldVersion;
+                    }
+                }
+                else
+                {
+                    VersionCheckPage = "";
                 }
 
-                // Attempt to load the JSON CheckPage from the wiki
-                CheckPageJSONText = Editor.SynchronousEditor.HttpGet(Variables.URLIndex + "?title=Project:AutoHuijiBrowser/CheckPageJSON&action=raw");
+                // Attempt to load the JSON CheckPage from the wiki (optional for custom projects)
+                try
+                {
+                    CheckPageJSONText = Editor.SynchronousEditor.HttpGet(Variables.URLIndex + "?title=Project:AutoHuijiBrowser/CheckPageJSON&action=raw") ?? "";
+                }
+                catch (Exception ex)
+                {
+                    LogProjectLoadFailure(ex);
+                    CheckPageJSONText = "";
+                }
 
                 if (!User.IsLoggedIn)
                 {
@@ -333,38 +350,64 @@ namespace WikiFunctions
                 // TODO: assess the impact on servers later
                 Editor.Maxlag = /*User.IsBot ? 5 : 20*/ -1;
 
-                var versionJson = JObject.Parse(Updater.GlobalVersionPage);
-
-                // check if username is listed globally as a badname, based on the enwiki version page
-                foreach (string badName in versionJson["badnames"])
+                JObject versionJson = null;
+                if (!isCustomProject)
                 {
-                    if (!string.IsNullOrEmpty(User.Name) &&
-                        Regex.IsMatch(User.Name, badName,
-                                      RegexOptions.IgnoreCase | RegexOptions.Multiline))
+                    versionJson = JObject.Parse(Updater.GlobalVersionPage);
+
+                    // check if username is listed globally as a badname, based on the enwiki version page
+                    foreach (string badName in versionJson["badnames"])
                     {
-                        return WikiStatusResult.NotRegistered;
+                        if (!string.IsNullOrEmpty(User.Name) &&
+                            Regex.IsMatch(User.Name, badName,
+                                          RegexOptions.IgnoreCase | RegexOptions.Multiline))
+                        {
+                            return WikiStatusResult.NotRegistered;
+                        }
+                    }
+
+                    // See if there's any global messages on the enwiki json version page
+                    JSONMessages(versionJson["messages"]);
+                }
+
+                string configJSONText = "";
+                try
+                {
+                    configJSONText = Editor.SynchronousEditor.HttpGet(ConfigUrl);
+                }
+                catch (Exception ex)
+                {
+                    LogProjectLoadFailure(ex);
+                }
+
+                JObject configJson = null;
+                if (!string.IsNullOrEmpty(configJSONText))
+                {
+                    try
+                    {
+                        JObject parsed = JObject.Parse(configJSONText);
+                        if (parsed["allusersenabled"] != null && parsed["allusersenabledusermode"] != null &&
+                            parsed["messages"] != null && parsed["underscoretitles"] != null &&
+                            parsed["nogenfixes"] != null && parsed["noregextypofix"] != null &&
+                            parsed["typolink"] != null)
+                        {
+                            configJson = parsed;
+                            ConfigJSONText = configJSONText;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        LogProjectLoadFailure(ex);
                     }
                 }
 
-                // See if there's any global messages on the enwiki json version page
-                JSONMessages(versionJson["messages"]);
-
-                string configJSONText = Editor.SynchronousEditor.HttpGet(ConfigUrl);
-
-                bool usingDefaultJSONText = false;
-                if (!string.IsNullOrEmpty(configJSONText))
-                {
-                    ConfigJSONText = configJSONText;
-                }
-                else
+                if (configJson == null)
                 {
                     Tools.WriteDebug("UpdateWikiStatus",
-                        "No JSON config page at " + ConfigUrl + "; falling back to default");
+                        "No valid JSON config page at " + ConfigUrl + "; falling back to default");
                     ConfigJSONText = DefaultWikiConfig;
-                    usingDefaultJSONText = true;
+                    configJson = JObject.Parse(ConfigJSONText);
                 }
-
-                var configJson = JObject.Parse(ConfigJSONText);
 
                 // See if there's any messages on the local wikis config page
                 JSONMessages(configJson["messages"]);
@@ -384,13 +427,37 @@ namespace WikiFunctions
 
                 // don't require approval if CheckPage does not exist
                 // Or it has the special config option...
-                if (CheckPageJSONText.Length < 1 || (bool) configJson["allusersenabled"])
+                if (string.IsNullOrEmpty(CheckPageJSONText) || (bool) configJson["allusersenabled"])
                 {
                     IsBot = true;
                     return WikiStatusResult.Registered;
                 }
 
-                var checkPageJson = JObject.Parse(CheckPageJSONText);
+                JObject checkPageJson;
+                try
+                {
+                    checkPageJson = JObject.Parse(CheckPageJSONText);
+                }
+                catch (Exception ex)
+                {
+                    LogProjectLoadFailure(ex);
+                    if (isCustomProject)
+                    {
+                        IsBot = true;
+                        return WikiStatusResult.Registered;
+                    }
+                    return WikiStatusResult.NotRegistered;
+                }
+
+                if (checkPageJson["enabledusers"] == null || checkPageJson["enabledbots"] == null)
+                {
+                    if (isCustomProject)
+                    {
+                        IsBot = true;
+                        return WikiStatusResult.Registered;
+                    }
+                    return WikiStatusResult.NotRegistered;
+                }
 
                 var enabledUsers = checkPageJson["enabledusers"].Select(u => u.ToString()).ToList();
                 var enabledBots = checkPageJson["enabledbots"].Select(u => u.ToString()).ToList();
@@ -415,7 +482,7 @@ namespace WikiFunctions
                     return WikiStatusResult.Registered;
                 }
 
-                if (Variables.Project != ProjectEnum.custom)
+                if (!isCustomProject && versionJson != null)
                 {
                     foreach (string s in versionJson["globalusers"])
                     {
@@ -429,6 +496,7 @@ namespace WikiFunctions
             }
             catch (Exception ex)
             {
+                LogProjectLoadFailure(ex);
                 Tools.WriteDebug(ToString(), ex.Message);
                 Tools.WriteDebug(ToString(), ex.StackTrace);
                 IsBot = false;

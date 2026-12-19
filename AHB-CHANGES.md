@@ -13,6 +13,7 @@
 6. 离线可启动：移除启动时从 en.wikipedia.org 拉取 interwiki 列表的网络请求，改为内置列表；启动加载灰机站点信息失败时不再弹出阻塞式「Error connecting to wiki」对话框，而是记录到 AHB-error.log 并使用离线默认命名空间继续运行，保持 Huiji 站点配置不回落为维基百科。未登录/未填 Key 时 API 返回 huiji-gate-denied 属正常现象，填写认证信息并重启即可加载站点信息。
 7. 修复资源清单名：Properties.Resources 的 ResourceManager 基名与嵌入资源名保持一致，解决 SplashImage 的 MissingManifestResourceException。
 8. 构建脚本可移植化：build.py 不再依赖本机固定目录，依赖库放入 lib/，自动探测 Roslyn csc 与 ResGen，并提供 package.py 生成 dist/。
+9. 修复灰机登录校验：自定义站点不再请求/解析 en.wikipedia.org 的 CheckPage/VersionJSON 全局版本页；CheckPageJSON 与 Project:AutoHuijiBrowser/Config 缺失或无效时安全回退默认配置，登录后不再出现「User check problem / Check page failed to load」。
 
 ## 源代码
 
